@@ -79,11 +79,6 @@ export default function RootLayout({
     >
       <body className="antialiased">
         <link
-          rel="preconnect"
-          href="https://assets.hdprajwal.dev"
-          crossOrigin="anonymous"
-        />
-        <link
           rel="alternate"
           type="application/rss+xml"
           title="Prajwal HD, Blog RSS Feed"

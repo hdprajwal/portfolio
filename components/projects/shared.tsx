@@ -72,7 +72,8 @@ export function CodeLink({ project }: { project: Project }) {
       href={project.codeHref}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-muted-foreground hover:text-foreground relative z-10 inline-flex shrink-0 transition-colors"
+      // 24px hit area (WCAG 2.5.8) around the 14px icon; negative margin keeps the row height unchanged.
+      className="text-muted-foreground hover:text-foreground relative z-10 -my-[5px] inline-flex size-6 shrink-0 items-center justify-center rounded-md transition-colors"
       aria-label={`${project.name} source on GitHub`}
     >
       <GithubIcon className="h-3.5 w-3.5" />

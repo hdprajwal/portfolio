@@ -18,7 +18,27 @@ const nextConfig = {
     ],
   },
   async redirects() {
-    return [{ source: '/tils', destination: '/blog', permanent: false }];
+    return [
+      { source: '/tils', destination: '/blog', permanent: true },
+      // Removed pages Google still crawls; send their link equity somewhere useful instead of 404ing.
+      { source: '/about', destination: '/', permanent: true },
+      { source: '/now', destination: '/', permanent: true },
+      {
+        source: '/projects/:slug(devassist-ai|podcast-creator|network-power-monitor)',
+        destination: '/projects',
+        permanent: true,
+      },
+    ];
+  },
+  async headers() {
+    // Markdown mirrors duplicate the HTML pages; keep them out of search results.
+    // Matched on the requested path, so markdown negotiated at canonical URLs (e.g. `/`) is unaffected.
+    const noindex = [{ key: 'X-Robots-Tag', value: 'noindex' }];
+    return [
+      { source: '/md/:path*', headers: noindex },
+      { source: '/:type(blog|projects|tils)/:slug.md', headers: noindex },
+      { source: '/resume.md', headers: noindex },
+    ];
   },
   async rewrites() {
     return [
