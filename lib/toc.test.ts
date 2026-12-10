@@ -252,4 +252,22 @@ describe('extractToc previews', () => {
     expect(one?.preview).toBeNull();
     expect(two?.preview).toBe('Text.');
   });
+
+  it('keeps prose that starts with an inline tag, without the tags', () => {
+    const [item] = extractToc('## Intro\n\n<kbd>Ctrl</kbd> opens search.\n');
+    expect(item?.preview).toBe('Ctrl opens search.');
+  });
+
+  it('skips a multi-line tag whose props contain ">"', () => {
+    const md = [
+      '## Section',
+      '',
+      '<div title={"a > b"}',
+      '  className="note"',
+      '/>',
+      '',
+      'Actual prose.',
+    ].join('\n');
+    expect(extractToc(md)[0]?.preview).toBe('Actual prose.');
+  });
 });

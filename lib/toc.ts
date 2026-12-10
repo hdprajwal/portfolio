@@ -12,13 +12,31 @@ const FENCE_RE = /^(```|~~~)/;
 const TABLE_LINE_RE = /^\s*\|/;
 const LIST_OR_QUOTE_MARKER_RE = /^\s*(?:[-*+]|\d+[.)])\s+|^\s*>\s?/;
 const PREVIEW_MAX_LENGTH = 160;
-// MDX-only lines that aren't prose: JSX/HTML tags, image embeds, imports.
-const TAG_LINE_RE = /^\s*<\/?[A-Za-z]/;
+// MDX-only lines that aren't prose: block tags and components, image embeds, imports.
+const TAG_LINE_RE = /^\s*<\/?([A-Za-z][\w.-]*)/;
+const INLINE_TAG_RE = /<\/?[A-Za-z][^>]*>/g;
 const IMAGE_LINE_RE = /^\s*!\[/;
 const MODULE_LINE_RE = /^\s*(?:import|export)\s/;
-// A tag line that doesn't close on itself (`<Gallery` with props on later lines).
-const OPEN_TAG_RE = /^\s*<[A-Za-z][^>]*$/;
-const TAG_END_RE = /\/?>\s*$/;
+// HTML tags that wrap markup rather than sit inside a sentence. Anything
+// else at the start of a line (`<kbd>Ctrl</kbd> opens search`) is prose.
+const BLOCK_TAGS = new Set([
+  'aside',
+  'audio',
+  'br',
+  'details',
+  'div',
+  'figcaption',
+  'figure',
+  'hr',
+  'iframe',
+  'img',
+  'picture',
+  'section',
+  'source',
+  'summary',
+  'table',
+  'video',
+]);
 
 // Strips inline markdown emphasis so heading text and anchors stay plain.
 function stripInlineMarkdown(text: string): string {
@@ -81,17 +99,17 @@ function findPreview(lines: string[], startIndex: number): string | null {
     if (HEADING_RE.test(line)) break;
     if (TABLE_LINE_RE.test(line)) continue;
     if (IMAGE_LINE_RE.test(line) || MODULE_LINE_RE.test(line)) continue;
-    if (TAG_LINE_RE.test(line)) {
-      // Skip a multi-line tag's props up to the line that closes it.
-      if (OPEN_TAG_RE.test(line)) {
-        while (index + 1 < lines.length && !TAG_END_RE.test(lines[index] ?? '')) {
-          index += 1;
-        }
-      }
+    const tag = TAG_LINE_RE.exec(line)?.[1];
+    if (tag && isMarkupTag(tag)) {
+      // Jump to the line the opening tag closes on, so props spread over
+      // several lines (`<Gallery images={[...]} />`) aren't read as prose.
+      index = findTagEnd(lines, index);
       continue;
     }
 
-    const withoutMarker = line.replace(LIST_OR_QUOTE_MARKER_RE, '');
+    const withoutMarker = line
+      .replace(LIST_OR_QUOTE_MARKER_RE, '')
+      .replace(INLINE_TAG_RE, '');
     const collapsed = collapseWhitespace(stripInlineMarkdown(withoutMarker));
     if (collapsed.length === 0) continue;
 
@@ -99,4 +117,40 @@ function findPreview(lines: string[], startIndex: number): string | null {
   }
 
   return null;
+}
+
+// Components are capitalized in MDX; lowercase tags count only if they're
+// block-level HTML.
+function isMarkupTag(name: string): boolean {
+  return /^[A-Z]/.test(name) || BLOCK_TAGS.has(name.toLowerCase());
+}
+
+// Returns the index of the line where the tag opening on `start` ends: the
+// first `>` outside quotes and `{...}` expressions, so `title={"a > b"}`
+// doesn't end it early.
+function findTagEnd(lines: string[], start: number): number {
+  let quote: string | null = null;
+  let depth = 0;
+
+  for (let index = start; index < lines.length; index += 1) {
+    const line = lines[index] ?? '';
+    const from = index === start ? line.indexOf('<') + 1 : 0;
+
+    for (let i = from; i < line.length; i += 1) {
+      const char = line[i];
+      if (quote) {
+        if (char === quote) quote = null;
+      } else if (char === '"' || char === "'" || char === '`') {
+        quote = char;
+      } else if (char === '{') {
+        depth += 1;
+      } else if (char === '}') {
+        depth -= 1;
+      } else if (char === '>' && depth === 0) {
+        return index;
+      }
+    }
+  }
+
+  return lines.length - 1;
 }
