@@ -16,6 +16,8 @@ export type Post = {
   content?: string;
   image?: string;
   draft?: boolean;
+  // Pins the post to the home page's featured slot (newest featured wins).
+  featured?: boolean;
 };
 
 const BLOG_DIR = path.join(process.cwd(), 'app/(pages)/blog/_content');
@@ -40,6 +42,7 @@ function toPost({ slug, data, content }: MdxEntry): Post {
     content,
     image: data.image || data.cover || data.banner || undefined,
     draft: data.draft === true,
+    featured: data.featured === true,
   };
 }
 

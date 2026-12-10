@@ -10,6 +10,8 @@ import {
 } from '@/components/ui/table';
 import Pre from '@/components/mdx/pre-block';
 import Mermaid from '@/components/mdx/mermaid';
+import { SignOff } from '@/components/mdx/emphasis';
+import { Gallery } from '@/components/mdx/gallery';
 import { slugify } from '@/lib/slugify';
 
 // Typography is owned by typeset (app/typeset.css); components here only add behavior CSS can't.
@@ -72,4 +74,6 @@ export const MDXComponents = {
   },
   pre: (props: any) => <Pre {...props}>{props.children}</Pre>,
   Mermaid,
+  SignOff,
+  Gallery,
 };

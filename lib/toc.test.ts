@@ -210,3 +210,64 @@ Other text.`;
     expect(items[0]?.id).toBe(items[1]?.id);
   });
 });
+
+describe('extractToc previews', () => {
+  it('uses the first prose line after a heading', () => {
+    const [item] = extractToc('## Intro\n\nHello **there**.\n');
+    expect(item?.preview).toBe('Hello there.');
+  });
+
+  it('skips a multi-line JSX component and returns null when nothing else follows', () => {
+    const md = [
+      '## More from the week',
+      '',
+      '<Gallery',
+      '  images={[',
+      "    { src: '/a.jpg', alt: 'A', caption: 'Cap' },",
+      '  ]}',
+      '/>',
+      '',
+    ].join('\n');
+    expect(extractToc(md)[0]?.preview).toBeNull();
+  });
+
+  it('skips figures, images and captions to reach the paragraph', () => {
+    const md = [
+      '## Section',
+      '<figure>',
+      '',
+      '![Alt text](/x.jpg)',
+      '',
+      '<figcaption>A caption.</figcaption>',
+      '</figure>',
+      '',
+      'The real paragraph.',
+    ].join('\n');
+    expect(extractToc(md)[0]?.preview).toBe('The real paragraph.');
+  });
+
+  it('stops at the next heading', () => {
+    const md = '## One\n\n<Gallery images={[]} />\n\n## Two\n\nText.';
+    const [one, two] = extractToc(md);
+    expect(one?.preview).toBeNull();
+    expect(two?.preview).toBe('Text.');
+  });
+
+  it('keeps prose that starts with an inline tag, without the tags', () => {
+    const [item] = extractToc('## Intro\n\n<kbd>Ctrl</kbd> opens search.\n');
+    expect(item?.preview).toBe('Ctrl opens search.');
+  });
+
+  it('skips a multi-line tag whose props contain ">"', () => {
+    const md = [
+      '## Section',
+      '',
+      '<div title={"a > b"}',
+      '  className="note"',
+      '/>',
+      '',
+      'Actual prose.',
+    ].join('\n');
+    expect(extractToc(md)[0]?.preview).toBe('Actual prose.');
+  });
+});

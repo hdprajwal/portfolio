@@ -111,7 +111,7 @@ export default async function Blog({
           </p>
         </header>
         {heroImage && (
-          <ViewTransition name={`post-image-${slug}`}>
+          <ViewTransition name={`post-image-${slug}`} share="hero-morph">
             <div className="border-border relative mt-10 w-full overflow-hidden rounded-md border">
               <div className="bg-muted relative aspect-video w-full">
                 <Image

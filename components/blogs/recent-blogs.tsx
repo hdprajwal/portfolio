@@ -3,19 +3,42 @@ import { ArrowRight } from 'lucide-react';
 import { listWriting } from '@/lib/writing';
 import { readingMinutes } from '@/lib/reading-time';
 import { ViewTransition } from '@/components/view-transition';
+import { listPosts } from '@/lib/posts';
+import FeaturedPost from '@/components/blogs/featured-post';
 
 export default async function RecentBlogs() {
-  const items = await listWriting();
-  const recentPosts = items.filter((i) => i.kind === 'post').slice(0, 3);
+  const [items, posts] = await Promise.all([listWriting(), listPosts()]);
+  // listPosts is newest-first, so this is the newest post marked featured.
+  const featured = posts.find((p) => p.featured);
+  const recentPosts = items
+    .filter((i) => i.kind === 'post' && i.slug !== featured?.slug)
+    .slice(0, 3);
 
-  if (recentPosts.length === 0) {
+  if (!featured && recentPosts.length === 0) {
     return (
       <p className="text-muted-foreground text-body">No blog posts yet.</p>
     );
   }
 
   return (
-    <div className="-mx-3 space-y-1">
+    <>
+      {featured ? <FeaturedPost post={featured} /> : null}
+      {recentPosts.length > 0 ? (
+        <RecentList posts={recentPosts} spaced={Boolean(featured)} />
+      ) : null}
+    </>
+  );
+}
+
+function RecentList({
+  posts: recentPosts,
+  spaced,
+}: {
+  posts: Awaited<ReturnType<typeof listWriting>>;
+  spaced: boolean;
+}) {
+  return (
+    <div className={`-mx-3 space-y-1 ${spaced ? 'mt-8' : ''}`}>
       {recentPosts.map((post) => {
         const dateStr = new Date(post.date).toLocaleDateString('en-US', {
           month: 'short',
