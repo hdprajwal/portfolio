@@ -1,11 +1,19 @@
 import Link from 'next/link';
 import { Rss } from 'lucide-react';
 import { listWriting } from '@/lib/writing';
+import { listPosts } from '@/lib/posts';
 import BlogList from '@/components/blogs/blog-list';
+import FeaturedPost from '@/components/blogs/featured-post';
 import type { Metadata } from 'next';
 
 export default async function BlogIndexPage() {
-  const items = await listWriting();
+  const [allItems, posts] = await Promise.all([listWriting(), listPosts()]);
+  // Same pick as the home page: the newest post marked featured leads, and
+  // the list below skips it so it isn't shown twice.
+  const featured = posts.find((p) => p.featured);
+  const items = allItems.filter(
+    (i) => !(i.kind === 'post' && i.slug === featured?.slug)
+  );
   return (
     <div className="flex-1">
       <div className="px-4 pt-14 pb-8">
@@ -27,11 +35,14 @@ export default async function BlogIndexPage() {
       </div>
 
       <div className="px-4 pb-16">
-        {items.length === 0 ? (
+        {featured ? <FeaturedPost post={featured} /> : null}
+        {!featured && items.length === 0 ? (
           <p className="text-muted-foreground text-body">No posts yet.</p>
-        ) : (
-          <BlogList items={items} />
-        )}
+        ) : items.length > 0 ? (
+          <div className={featured ? 'mt-8' : undefined}>
+            <BlogList items={items} />
+          </div>
+        ) : null}
       </div>
     </div>
   );

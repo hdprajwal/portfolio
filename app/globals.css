@@ -524,6 +524,37 @@
   animation-timing-function: var(--ease-in-out);
 }
 
+/* The featured cover travels from the home page to the post hero, a long
+   move, so it gets more time and a softer ease-in-out than the small card
+   morphs: it eases off the card, glides, then settles into place. */
+::view-transition-group(.hero-morph),
+::view-transition-old(.hero-morph),
+::view-transition-new(.hero-morph) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* On that same click the rest of the page (title included) only fades.
+   The page group would otherwise slide from the scrolled home position to
+   the top of the post (a big top-to-bottom move), so it stays put, the old
+   page drops out at once (only the cover travels), and the post fades in
+   over the cover's full duration so both land together. */
+@keyframes hero-page-enter {
+  from {
+    opacity: 0;
+  }
+}
+html:active-view-transition-type(hero)::view-transition-group(page) {
+  animation: none;
+}
+html:active-view-transition-type(hero)::view-transition-old(page) {
+  animation: none;
+  opacity: 0;
+}
+html:active-view-transition-type(hero)::view-transition-new(page) {
+  animation: 420ms cubic-bezier(0.65, 0, 0.35, 1) both hero-page-enter;
+}
+
 /* Directional page slide, driven by components/nav-direction.tsx setting html[data-page-nav]. */
 @keyframes page-enter-from-right {
   from {
