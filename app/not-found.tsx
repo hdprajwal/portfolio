@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import CommandMenu from '@/components/CommandMenu';
+import Scatter404 from '@/components/scatter-404';
 import { ArrowRight } from 'lucide-react';
 
 const links = [
@@ -11,34 +12,35 @@ const links = [
 export default function NotFound() {
   return (
     <>
-      <main className="flex min-h-screen items-center justify-center px-4">
-        <div className="w-full max-w-2xl space-y-6 py-24 text-center">
-          <h1 className="text-[clamp(4rem,15vw,8rem)] leading-tight font-extrabold tracking-tight">
-            404
+      <main className="flex min-h-screen items-center justify-center overflow-x-clip px-4">
+        <div className="w-full max-w-[460px] py-24">
+          <h1 className="text-title text-foreground-strong flex items-center gap-2.5">
+            <span>404</span>{' '}
+            <span aria-hidden="true" className="h-px flex-1 bg-current" />
+            <span>not found</span>
           </h1>
-
-          <p className="text-body text-foreground">
-            The page you&apos;re looking for doesn&apos;t exist or has been
-            moved. Here are some helpful links to get you back on track.
-          </p>
+          <div className="my-5">
+            <Scatter404 />
+          </div>
+          <p className="text-body text-foreground">It was here a moment ago.</p>
 
           <nav
-            className="flex flex-wrap justify-center gap-4"
+            className="mt-10 flex flex-wrap justify-center gap-4"
             aria-label="Quick navigation"
           >
             {links.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
-                className="text-meta hover:text-muted-foreground inline-flex items-center gap-2 transition-colors"
+                className="text-meta text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 transition-colors"
               >
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-3.5 w-3.5" />
                 {label}
               </Link>
             ))}
           </nav>
 
-          <p className="text-subtitle text-muted-foreground">
+          <p className="text-subtitle text-muted-foreground mt-6 text-center">
             If you believe this is a broken link,{' '}
             <a
               href="mailto:hdprajwal01@gmail.com?subject=404%20on%20site"
