@@ -23,7 +23,8 @@ const DOTS = FOUR.flatMap((four, row) =>
 
 // The spring values are per 1/60s step, so physics always runs at that rate.
 const STEP = 1 / 60;
-const MAX_LAG = 0.1;
+// Slow frames catch up, so the sweep still ends on time on a slow device.
+const MAX_LAG = 1;
 const REACH = 48;
 const PUSH = 3;
 const SPRING = 0.04;
